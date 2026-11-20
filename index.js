@@ -1,0 +1,50 @@
+'use strict';
+
+const { version } = require('./package.json');
+const { version: platformVersion } = require('zapier-platform-core');
+
+const authentication = require('./authentication');
+const api = require('./lib/api');
+const hydrators = require('./hydrators');
+
+const newTranscription = require('./triggers/new_transcription');
+const newFinishedTranscription = require('./triggers/new_finished_transcription');
+const languages = require('./triggers/languages');
+
+const transcribeLink = require('./creates/transcribe_link');
+const transcribeFile = require('./creates/transcribe_file');
+const translateTranscription = require('./creates/translate_transcription');
+const exportTranscription = require('./creates/export_transcription');
+const renameTranscription = require('./creates/rename_transcription');
+const deleteTranscription = require('./creates/delete_transcription');
+
+const findTranscription = require('./searches/find_transcription');
+
+const strip = ({ key, noun, display, operation }) => ({ key, noun, display, operation });
+
+module.exports = {
+  version,
+  platformVersion,
+  authentication,
+  beforeRequest: [api.addHeaders],
+  afterResponse: [api.handleErrors],
+  hydrators,
+  triggers: {
+    [newFinishedTranscription.key]: strip(newFinishedTranscription),
+    [newTranscription.key]: strip(newTranscription),
+    [languages.spoken.key]: languages.spoken,
+    [languages.translation.key]: languages.translation,
+  },
+  creates: {
+    [transcribeLink.key]: strip(transcribeLink),
+    [transcribeFile.key]: strip(transcribeFile),
+    [translateTranscription.key]: strip(translateTranscription),
+    [exportTranscription.key]: strip(exportTranscription),
+    [renameTranscription.key]: strip(renameTranscription),
+    [deleteTranscription.key]: strip(deleteTranscription),
+  },
+  searches: {
+    [findTranscription.key]: strip(findTranscription),
+  },
+  searchOrCreates: {},
+};
