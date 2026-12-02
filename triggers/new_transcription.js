@@ -7,7 +7,8 @@ const listPage = async (z, bundle, limit) => {
   const paging = Boolean(bundle.meta && bundle.meta.isFillingDynamicDropdown);
   const cursor = paging && bundle.meta.page ? (await z.cursor.get()) || undefined : undefined;
   if (paging && bundle.meta.page && !cursor) return [];
-  const page = await api.get(z, '/v1/transcriptions', { lifecycle: 'active', limit, cursor });
+  const tag = !paging && bundle.inputData && bundle.inputData.tag ? String(bundle.inputData.tag).trim() : undefined;
+  const page = await api.get(z, '/v1/transcriptions', { lifecycle: 'active', limit, cursor, tag });
   if (paging) await z.cursor.set(page.nextCursor || '');
   return page.transcriptions || [];
 };
@@ -27,6 +28,15 @@ module.exports = {
   operation: {
     type: 'polling',
     canPaginate: true,
+    inputFields: [
+      {
+        key: 'tag',
+        label: 'Only With Tag',
+        required: false,
+        dynamic: 'tag_list.name.name',
+        helpText: 'Trigger only for transcriptions with this tag. Leave empty for all.',
+      },
+    ],
     perform,
     sample: SAMPLE,
     outputFields: OUTPUT_FIELDS,

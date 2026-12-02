@@ -50,6 +50,7 @@ const api = () =>
   });
 
 beforeAll(() => {
+  if (!nock.isActive()) nock.activate();
   nock.disableNetConnect();
 });
 
@@ -61,6 +62,7 @@ afterEach(() => {
 
 afterAll(() => {
   nock.enableNetConnect();
+  nock.restore();
 });
 
 module.exports = { App, appTester, API, KEY, authData, transcription, api, nock };

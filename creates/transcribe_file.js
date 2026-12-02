@@ -4,7 +4,7 @@ const path = require('path');
 const FormData = require('form-data');
 
 const api = require('../lib/api');
-const { commonFields, optionsFrom } = require('../lib/options');
+const { commonFields, createExtraFields, createOptions, tagCreated } = require('../lib/options');
 const { shape, SAMPLE, OUTPUT_FIELDS } = require('../lib/transcription');
 const { withJob } = require('./transcribe_link');
 
@@ -28,6 +28,7 @@ const fileNameOf = (response, fileUrl) => {
 const perform = async (z, bundle) => {
   const fileUrl = bundle.inputData.file;
   if (!fileUrl) throw new z.errors.Error('A file is required.', 'invalid_input', 400);
+  const options = await createOptions(z, bundle.inputData);
   const download = await z.request({ url: fileUrl, method: 'GET', raw: true, skipThrowForStatus: true });
   if (download.status >= 400) {
     throw new z.errors.Error(`Could not download the file (HTTP ${download.status}).`, 'file_download_failed', download.status);
@@ -37,7 +38,7 @@ const perform = async (z, bundle) => {
   const type = (download.headers.get('content-type') || 'application/octet-stream').split(';')[0].trim();
   const length = Number(download.headers.get('content-length'));
   const form = new FormData();
-  form.append('options', JSON.stringify(optionsFrom(bundle.inputData)));
+  form.append('options', JSON.stringify(options));
   if (Number.isFinite(length) && length > 0) {
     form.append('file', download.body, { filename, contentType: type, knownLength: length });
   } else {
@@ -51,7 +52,7 @@ const perform = async (z, bundle) => {
     body: form,
     headers: form.getHeaders(),
   });
-  return shape(await withJob(z, response.data));
+  return shape(await withJob(z, await tagCreated(z, response.data, bundle.inputData)));
 };
 
 module.exports = {
@@ -77,6 +78,7 @@ module.exports = {
         helpText: 'The file name with its extension, such as `interview.mp3`. Leave empty to use the name the file already has.',
       },
       ...commonFields,
+      ...createExtraFields,
     ],
     perform,
     sample: { ...SAMPLE, kind: 'file', sourceUrl: null, sourceName: 'interview.mp3', status: 'processing', state: 'processing', jobState: 'queued', jobProgressPct: 0, title: null, summary: null, finalizedAt: null },

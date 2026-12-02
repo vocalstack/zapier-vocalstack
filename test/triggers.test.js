@@ -64,3 +64,38 @@ describe('triggers', () => {
     ]);
   });
 });
+
+describe('tags and metadata in triggers', () => {
+  it('outputs metadata and tags, and filters by tag', async () => {
+    api()
+      .get('/v1/transcriptions')
+      .query({ lifecycle: 'active', limit: '100', tag: 'sermons' })
+      .reply(200, { transcriptions: [transcription({ metadata: { externalId: 'post-1', episode: 3, custom: { preacher: 'Ann' } }, tags: [{ id: 't1', name: 'sermons', color: 'teal' }, { id: 't2', name: '2026', color: 'blue' }] })] });
+    const items = await appTester(App.triggers.new_finished_transcription.operation.perform, { authData, inputData: { tag: ' sermons ' } });
+    expect(items[0]).toMatchObject({ tags: 'sermons, 2026', tagList: ['sermons', '2026'], metadata: { externalId: 'post-1', episode: 3, custom: { preacher: 'Ann' } } });
+  });
+
+  it('outputs an empty metadata object when the API sends none', async () => {
+    api().get('/v1/transcriptions').query({ lifecycle: 'active', limit: '100' }).reply(200, { transcriptions: [transcription({ tags: undefined })] });
+    const items = await appTester(App.triggers.new_transcription.operation.perform, { authData });
+    expect(items[0]).toMatchObject({ metadata: {}, tags: '', tagList: [] });
+  });
+
+  it('lists tags and metadata fields for dropdowns', async () => {
+    api().get('/v1/tags').reply(200, { tags: [{ id: 'b', name: 'zeta', color: 'blue', createdAt: 'x' }], nextCursor: 'c1' });
+    api().get('/v1/tags').query({ cursor: 'c1' }).reply(200, { tags: [{ id: 'a', name: 'alpha', color: 'teal', createdAt: 'x' }] });
+    const tags = await appTester(App.triggers.tag_list.operation.perform, { authData });
+    expect(tags).toEqual([{ id: 'a', name: 'alpha', color: 'teal' }, { id: 'b', name: 'zeta', color: 'blue' }]);
+    api()
+      .get('/v1/metadata-fields')
+      .reply(200, {
+        fields: [
+          { id: 'u1', key: 'series', label: 'Series', type: 'choice', options: ['Advent', 'Lent'], public: true, system: false, position: 9 },
+          { id: 'location', key: 'location', label: 'Location', type: 'text', options: [], public: false, system: true, position: 1 },
+        ],
+      });
+    const fields = await appTester(App.triggers.metadata_field_list.operation.perform, { authData });
+    expect(fields.map((f) => f.key)).toEqual(['location', 'series']);
+    expect(fields[1]).toMatchObject({ label: 'Series', type: 'choice', options: 'Advent, Lent', public: true, system: false });
+  });
+});

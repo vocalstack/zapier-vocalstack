@@ -42,6 +42,29 @@ describe('Find Transcription', () => {
   });
 
   it('needs an ID or words', async () => {
-    await expect(appTester(perform, { authData, inputData: {} })).rejects.toThrow(/Transcription ID or words/);
+    await expect(appTester(perform, { authData, inputData: {} })).rejects.toThrow(/Transcription ID, words to search for, an External ID/);
+  });
+
+  it('finds by External ID, tag and metadata without searching speech', async () => {
+    api()
+      .get('/v1/transcriptions')
+      .query({ lifecycle: 'active', limit: '1', tag: 'sermons', 'metadata[preacher]': 'John Smith', 'metadata[externalId]': 'post-42' })
+      .reply(200, { transcriptions: [transcription()] });
+    api().get(`/v1/transcriptions/${id}`).reply(200, transcription({ metadata: { externalId: 'post-42', custom: { preacher: 'John Smith' } } }));
+    const out = await appTester(perform, {
+      authData,
+      inputData: { externalId: ' post-42 ', tag: 'sermons', metadataFilter: { preacher: 'John Smith', empty: '' }, includeText: 'false' },
+    });
+    expect(out[0]).toMatchObject({ id, metadata: { externalId: 'post-42', custom: { preacher: 'John Smith' } } });
+  });
+
+  it('returns nothing when no transcription has the metadata', async () => {
+    api().get('/v1/transcriptions').query({ lifecycle: 'active', q: 'launch', limit: '1', 'metadata[externalId]': 'x' }).reply(200, { transcriptions: [] });
+    expect(await appTester(perform, { authData, inputData: { query: 'launch', externalId: 'x' } })).toEqual([]);
+  });
+
+  it('refuses more than 10 metadata filters', async () => {
+    const metadataFilter = Object.fromEntries(Array.from({ length: 11 }, (_, i) => [`k${i}`, 'v']));
+    await expect(appTester(perform, { authData, inputData: { metadataFilter } })).rejects.toThrow(/at most 10/);
   });
 });
