@@ -99,3 +99,24 @@ describe('tags and metadata in triggers', () => {
     expect(fields[1]).toMatchObject({ label: 'Series', type: 'choice', options: 'Advent, Lent', public: true, system: false });
   });
 });
+
+describe('External ID dropdown', () => {
+  it('lists each External ID once, with the transcription name', async () => {
+    api()
+      .get('/v1/transcriptions')
+      .query({ lifecycle: 'active', limit: '100' })
+      .reply(200, {
+        transcriptions: [transcription({ name: 'A', metadata: { externalId: 'crm-1' } }), transcription({ name: 'B', metadata: {} }), transcription({ name: 'C', metadata: { externalId: 'crm-1' } })],
+        nextCursor: 'n1',
+      });
+    api()
+      .get('/v1/transcriptions')
+      .query({ lifecycle: 'active', limit: '100', cursor: 'n1' })
+      .reply(200, { transcriptions: [transcription({ name: 'D', metadata: { externalId: ' post-7 ' } })] });
+    const out = await appTester(App.triggers.external_id_list.operation.perform, { authData });
+    expect(out).toEqual([
+      { id: 'crm-1', name: 'crm-1 (A)' },
+      { id: 'post-7', name: 'post-7 (D)' },
+    ]);
+  });
+});

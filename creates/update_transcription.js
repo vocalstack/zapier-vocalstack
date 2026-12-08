@@ -2,7 +2,7 @@
 
 const api = require('../lib/api');
 const { metadataInputFields, metadataFrom, tagsField } = require('../lib/metadata');
-const { applyTags } = require('../lib/tags');
+const { applyTags, namesOf } = require('../lib/tags');
 const { shape, fetchOne, SAMPLE, OUTPUT_FIELDS, transcriptionIdField } = require('../lib/transcription');
 
 const perform = async (z, bundle) => {
@@ -13,7 +13,7 @@ const perform = async (z, bundle) => {
   if (name) body.name = name;
   const metadata = await metadataFrom(z, input);
   if (metadata) body.metadata = metadata;
-  const hasTags = (input.addTags && input.addTags.length) || (input.removeTags && input.removeTags.length);
+  const hasTags = namesOf(input.addTags).length > 0 || namesOf(input.removeTags).length > 0;
   let t;
   if (Object.keys(body).length) t = await api.send(z, 'PATCH', `/v1/transcriptions/${id}`, body);
   else if (hasTags) t = await fetchOne(z, input.transcriptionId);

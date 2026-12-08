@@ -58,7 +58,8 @@ const perform = async (z, bundle) => {
     t = await fetchOne(z, id);
   }
   const out = shape(t);
-  out.text = bool(bundle.inputData.includeText === undefined ? true : bundle.inputData.includeText)
+  const includeText = bundle.inputData.includeText;
+  out.text = bool(includeText === undefined || includeText === null || includeText === '' ? true : includeText)
     ? await exportText(z, t.id, { lang: bundle.inputData.language || undefined })
     : null;
   return [out];
@@ -75,9 +76,10 @@ module.exports = {
     inputFields: [
       {
         key: 'transcriptionId',
-        label: 'Transcription ID',
+        label: 'Transcription',
         required: false,
-        helpText: 'The ID of the transcription, usually mapped from an earlier step. Leave empty to search with the words below.',
+        dynamic: 'new_transcription.id.name',
+        helpText: 'Choose a transcription, or map a Transcription ID from an earlier step. Leave empty to search with the fields below.',
       },
       {
         key: 'query',
@@ -89,6 +91,7 @@ module.exports = {
         key: 'externalId',
         label: 'External ID',
         required: false,
+        dynamic: 'external_id_list.id.name',
         helpText: "Find the transcription with this External ID (your own system's ID, set in its metadata).",
       },
       {

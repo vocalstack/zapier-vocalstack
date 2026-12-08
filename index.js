@@ -12,6 +12,7 @@ const newFinishedTranscription = require('./triggers/new_finished_transcription'
 const languages = require('./triggers/languages');
 const tagList = require('./triggers/tag_list');
 const metadataFieldList = require('./triggers/metadata_field_list');
+const externalIdList = require('./triggers/external_id_list');
 
 const transcribeLink = require('./creates/transcribe_link');
 const transcribeFile = require('./creates/transcribe_file');
@@ -29,6 +30,7 @@ module.exports = {
   version,
   platformVersion,
   authentication,
+  flags: { cleanInputData: false },
   beforeRequest: [api.addHeaders],
   afterResponse: [api.handleErrors],
   hydrators,
@@ -39,6 +41,7 @@ module.exports = {
     [languages.translation.key]: languages.translation,
     [tagList.key]: tagList,
     [metadataFieldList.key]: metadataFieldList,
+    [externalIdList.key]: externalIdList,
   },
   creates: {
     [transcribeLink.key]: strip(transcribeLink),

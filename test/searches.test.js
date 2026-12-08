@@ -67,4 +67,11 @@ describe('Find Transcription', () => {
     const metadataFilter = Object.fromEntries(Array.from({ length: 11 }, (_, i) => [`k${i}`, 'v']));
     await expect(appTester(perform, { authData, inputData: { metadataFilter } })).rejects.toThrow(/at most 10/);
   });
+
+  it('includes the text when Include Transcript Text arrives empty', async () => {
+    api().get(`/v1/transcriptions/${id}`).reply(200, transcription());
+    api().get(`/v1/transcriptions/${id}/export`).query({ format: 'txt', timestamps: 'off' }).reply(200, 'Full text.');
+    const out = await appTester(perform, { authData, inputData: { transcriptionId: id, includeText: '', language: '', externalId: '', tag: '', metadataFilter: {} } });
+    expect(out[0].text).toBe('Full text.');
+  });
 });

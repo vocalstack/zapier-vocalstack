@@ -40,7 +40,7 @@ describe('Transcribe a Link with metadata and tags', () => {
       inputData: {
         url: 'https://example.com/a.mp3',
         metadata_recordedAt: ' 2026-03-14 ',
-        metadata_externalId: 'post-42',
+        metadata_externalRef: 'post-42',
         metadata_episode: '12',
         metadata_location: '',
         metadataCustom__series: 'Advent',
@@ -62,7 +62,7 @@ describe('Transcribe a Link with metadata and tags', () => {
   it('shows the API message when the External ID is taken', async () => {
     api().post('/v1/transcriptions').reply(409, { defined: true, code: 'conflict', status: 409, message: 'Another transcription already has this externalId.', data: {} });
     await expect(
-      appTester(App.creates.transcribe_link.operation.perform, { authData, inputData: { url: 'https://example.com/a.mp3', metadata_externalId: 'dup' } }),
+      appTester(App.creates.transcribe_link.operation.perform, { authData, inputData: { url: 'https://example.com/a.mp3', metadata_externalRef: 'dup' } }),
     ).rejects.toThrow(/already has this externalId/);
   });
 
@@ -142,9 +142,29 @@ describe('Update a Transcription', () => {
     await expect(appTester(perform, { authData, inputData: { transcriptionId: id, name: '  ' } })).rejects.toThrow(/new name, metadata or tags/);
   });
 
+  it('treats empty inputs as nothing to change, as Zapier sends them uncleaned', async () => {
+    const inputData = { transcriptionId: id, name: '', addTags: [''], removeTags: [], metadata_location: '', metadata_episode: '', metadataCustom: {}, clearMetadata: [] };
+    await expect(appTester(perform, { authData, inputData })).rejects.toThrow(/new name, metadata or tags/);
+  });
+
   it('keeps Rename a Transcription working as before', async () => {
     api().patch(`/v1/transcriptions/${id}`, { name: 'Renamed' }).reply(200, transcription({ name: 'Renamed' }));
     const out = await appTester(App.creates.rename_transcription.operation.perform, { authData, inputData: { transcriptionId: id, name: 'Renamed' } });
     expect(out.name).toBe('Renamed');
+  });
+});
+
+describe('empty inputs on create', () => {
+  it('sends only the defaults when every optional field is empty', async () => {
+    let body;
+    api()
+      .post('/v1/transcriptions', (b) => {
+        body = b;
+        return true;
+      })
+      .reply(200, transcription());
+    const inputData = { url: 'https://example.com/a.mp3', name: '', spokenLanguage: '', speakerLabels: '', summary: '', tags: [], metadata_externalRef: '', metadata_episode: '', metadataCustom: {} };
+    await appTester(App.creates.transcribe_link.operation.perform, { authData, inputData });
+    expect(body).toEqual({ settings: { speakerLabels: 'auto' }, shareLink: false, url: 'https://example.com/a.mp3' });
   });
 });
