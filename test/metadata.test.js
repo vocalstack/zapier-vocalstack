@@ -40,7 +40,7 @@ describe('Transcribe a Link with metadata and tags', () => {
       inputData: {
         url: 'https://example.com/a.mp3',
         metadata_recordedAt: ' 2026-03-14 ',
-        metadata_externalRef: 'post-42',
+        metadata_externalId: 'post-42',
         metadata_episode: '12',
         metadata_location: '',
         metadataCustom__series: 'Advent',
@@ -62,7 +62,7 @@ describe('Transcribe a Link with metadata and tags', () => {
   it('shows the API message when the External ID is taken', async () => {
     api().post('/v1/transcriptions').reply(409, { defined: true, code: 'conflict', status: 409, message: 'Another transcription already has this externalId.', data: {} });
     await expect(
-      appTester(App.creates.transcribe_link.operation.perform, { authData, inputData: { url: 'https://example.com/a.mp3', metadata_externalRef: 'dup' } }),
+      appTester(App.creates.transcribe_link.operation.perform, { authData, inputData: { url: 'https://example.com/a.mp3', metadata_externalId: 'dup' } }),
     ).rejects.toThrow(/already has this externalId/);
   });
 
@@ -163,7 +163,7 @@ describe('empty inputs on create', () => {
         return true;
       })
       .reply(200, transcription());
-    const inputData = { url: 'https://example.com/a.mp3', name: '', spokenLanguage: '', speakerLabels: '', summary: '', tags: [], metadata_externalRef: '', metadata_episode: '', metadataCustom: {} };
+    const inputData = { url: 'https://example.com/a.mp3', name: '', spokenLanguage: '', speakerLabels: '', summary: '', tags: [], metadata_externalId: '', metadata_episode: '', metadataCustom: {} };
     await appTester(App.creates.transcribe_link.operation.perform, { authData, inputData });
     expect(body).toEqual({ settings: { speakerLabels: 'auto' }, shareLink: false, url: 'https://example.com/a.mp3' });
   });
