@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  ZAPIER_CLI: zapier-platform-cli@19.3.0
+
+jobs:
+  test:
+    name: Test and validate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Zapier validate
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          ZAPIER_DEPLOY_KEY: ${{ secrets.ZAPIER_DEPLOY_KEY }}
+        run: npx --yes "$ZAPIER_CLI" validate
+
+  release:
+    name: Push new version to Zapier
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      ZAPIER_DEPLOY_KEY: ${{ secrets.ZAPIER_DEPLOY_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Version not on Zapier yet?
+        id: check
+        run: |
+          npx --yes "$ZAPIER_CLI" versions --format json > "$RUNNER_TEMP/versions.json"
+          out=$(node scripts/release-check.mjs "$RUNNER_TEMP/versions.json")
+          echo "$out"
+          echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+          if echo "$out" | grep -q '^release '; then echo "release=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Push to Zapier
+        if: steps.check.outputs.release == 'true'
+        run: npx --yes "$ZAPIER_CLI" push
+      - name: Tag and GitHub release
+        if: steps.check.outputs.release == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ steps.check.outputs.version }}
+        run: |
+          git tag "v$V" && git push origin "v$V" || true
+          gh release create "v$V" --title "$V" --notes "Pushed to Zapier as version $V (private until promoted)." || true
