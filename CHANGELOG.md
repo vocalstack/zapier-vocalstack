@@ -1,3 +1,10 @@
+## 1.0.3
+
+Update authentication: the connection label names the workspace or account when the account has no display name.
+Update trigger/new_transcription, create/transcribe_file, search/find_transcription: shorter descriptions without the app name.
+Update create/transcribe_link, create/transcribe_file, create/update_transcription: Metadata: Recorded At is a datetime field.
+Update create/transcribe_link, create/export_transcription: help text names no third-party products.
+
 ## 1.0.2
 
 Update create/transcribe_link, create/transcribe_file, create/update_transcription: empty inputs are handled in the integration (input data is no longer cleaned by Zapier).

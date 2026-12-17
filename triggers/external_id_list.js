@@ -28,7 +28,7 @@ const perform = async (z, bundle) => {
 module.exports = {
   key: 'external_id_list',
   noun: 'External ID',
-  display: { label: 'External IDs', description: 'Triggers when the External IDs set on transcriptions in your VocalStack workspace are loaded.', hidden: true },
+  display: { label: 'External IDs', description: 'Triggers when the External IDs set on transcriptions in your workspace are loaded.', hidden: true },
   operation: {
     type: 'polling',
     canPaginate: true,

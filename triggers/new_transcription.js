@@ -23,7 +23,7 @@ module.exports = {
   noun: 'Transcription',
   display: {
     label: 'New Transcription',
-    description: 'Triggers when a new transcription is created in your VocalStack workspace, whether it is finished or not.',
+    description: 'Triggers when a new transcription is created in your workspace, whether it is finished or not.',
   },
   operation: {
     type: 'polling',

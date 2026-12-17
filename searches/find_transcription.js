@@ -70,7 +70,7 @@ module.exports = {
   noun: 'Transcription',
   display: {
     label: 'Find Transcription',
-    description: 'Finds a transcription by its ID, by words in its name, its source or what was said, or by its tags and metadata (such as its External ID), and returns its text and summary.',
+    description: 'Finds a transcription by name, source, spoken words, tag, or metadata, and returns its text and summary.',
   },
   operation: {
     inputFields: [

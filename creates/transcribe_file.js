@@ -60,7 +60,7 @@ module.exports = {
   noun: 'Transcription',
   display: {
     label: 'Transcribe a File',
-    description: 'Uploads an audio or video file to VocalStack and starts its transcription.',
+    description: 'Uploads an audio or video file and starts its transcription.',
   },
   operation: {
     inputFields: [

@@ -28,7 +28,7 @@ module.exports = {
   noun: 'Transcription',
   display: {
     label: 'Transcribe a Link',
-    description: 'Starts a transcription of a public link to audio or video, such as a YouTube video, a podcast episode or a file URL.',
+    description: 'Starts a transcription of a public link to audio or video, such as a video page, a podcast episode or a file URL.',
   },
   operation: {
     inputFields: [
@@ -36,7 +36,7 @@ module.exports = {
         key: 'url',
         label: 'Link',
         required: true,
-        helpText: 'A public link to the recording: a file URL (MP3, MP4, WAV…), a YouTube, Vimeo or Loom page, a podcast episode and more.',
+        helpText: 'A public link to the recording: a file URL (MP3, MP4, WAV…), a video or podcast page and more.',
       },
       ...commonFields,
       ...createExtraFields,

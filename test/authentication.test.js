@@ -22,6 +22,8 @@ describe('authentication', () => {
     const label = App.authentication.connectionLabel;
     expect(label({}, { inputData: { displayName: 'Ana Pop', workspace: { name: 'Acme', personal: false } } })).toBe('Ana Pop (Acme)');
     expect(label({}, { inputData: { displayName: 'Ana Pop', workspace: { name: 'Personal', personal: true } } })).toBe('Ana Pop');
+    expect(label({}, { inputData: { displayName: '', workspace: { name: 'Acme', personal: false } } })).toBe('Acme');
+    expect(label({}, { inputData: { displayName: '', principalId: '3f2a91c0-1111-2222-3333-444455556666', workspace: { name: 'Personal', personal: true } } })).toBe('Account 3f2a91c0');
   });
 
   it('turns a 401 into a readable error', async () => {

@@ -5,7 +5,7 @@ const { listTags } = require('../lib/tags');
 module.exports = {
   key: 'tag_list',
   noun: 'Tag',
-  display: { label: 'Tags', description: 'Triggers when the list of tags in your VocalStack workspace is loaded.', hidden: true },
+  display: { label: 'Tags', description: 'Triggers when the list of tags in your workspace is loaded.', hidden: true },
   operation: {
     type: 'polling',
     perform: async (z) => (await listTags(z)).map((t) => ({ id: t.id, name: t.name, color: t.color })).sort((a, b) => a.name.localeCompare(b.name)),

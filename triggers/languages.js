@@ -24,6 +24,6 @@ const build = (key, which, label, description) => ({
 });
 
 module.exports = {
-  spoken: build('spoken_language', 'transcription', 'Spoken Languages', 'Triggers when the list of languages VocalStack can transcribe is loaded.'),
-  translation: build('translation_language', 'translation', 'Translation Languages', 'Triggers when the list of languages VocalStack can translate into is loaded.'),
+  spoken: build('spoken_language', 'transcription', 'Spoken Languages', 'Triggers when the list of languages that can be transcribed is loaded.'),
+  translation: build('translation_language', 'translation', 'Translation Languages', 'Triggers when the list of languages transcripts can be translated into is loaded.'),
 };

@@ -6,10 +6,13 @@ const test = (z) => api.get(z, '/v1/me');
 
 const connectionLabel = (z, bundle) => {
   const me = bundle.inputData || {};
-  const person = me.displayName || 'VocalStack';
   const ws = me.workspace;
-  if (ws && ws.name && !ws.personal) return `${person} (${ws.name})`;
-  return person;
+  const team = ws && ws.name && !ws.personal ? ws.name : '';
+  const person = me.displayName || '';
+  if (person && team) return `${person} (${team})`;
+  if (person || team) return person || team;
+  const id = me.principalId || (ws && ws.id) || '';
+  return id ? `Account ${String(id).slice(0, 8)}` : 'API key';
 };
 
 module.exports = {

@@ -65,7 +65,7 @@ module.exports = {
   noun: 'Export',
   display: {
     label: 'Export a Transcription',
-    description: 'Exports a transcription as subtitles (SRT, WebVTT), text, Markdown, JSON, PDF or Excel, optionally translated.',
+    description: 'Exports a transcription as subtitles (SRT, WebVTT), text, Markdown, JSON, PDF or a spreadsheet (XLSX), optionally translated.',
   },
   operation: {
     inputFields: [
@@ -82,9 +82,9 @@ module.exports = {
           { value: 'md', sample: 'md', label: 'Markdown' },
           { value: 'json', sample: 'json', label: 'JSON' },
           { value: 'pdf', sample: 'pdf', label: 'PDF (file only)' },
-          { value: 'xlsx', sample: 'xlsx', label: 'Excel workbook (file only)' },
+          { value: 'xlsx', sample: 'xlsx', label: 'XLSX spreadsheet (file only)' },
         ],
-        helpText: 'The file format. Text formats also return their content as text; PDF and Excel return only the file.',
+        helpText: 'The file format. Text formats also return their content as text; PDF and XLSX return only the file.',
       },
       {
         key: 'language',
@@ -121,7 +121,7 @@ module.exports = {
         type: 'boolean',
         required: false,
         default: 'false',
-        helpText: 'Yes puts the AI summary first (text, Markdown, PDF, JSON and Excel) when the transcription has one.',
+        helpText: 'Yes puts the AI summary first (text, Markdown, PDF, JSON and XLSX) when the transcription has one.',
       },
     ],
     perform,

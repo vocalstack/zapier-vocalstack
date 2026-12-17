@@ -5,7 +5,7 @@ const { listFields } = require('../lib/metadata');
 module.exports = {
   key: 'metadata_field_list',
   noun: 'Metadata Field',
-  display: { label: 'Metadata Fields', description: 'Triggers when the list of metadata fields in your VocalStack workspace is loaded.', hidden: true },
+  display: { label: 'Metadata Fields', description: 'Triggers when the list of metadata fields in your workspace is loaded.', hidden: true },
   operation: {
     type: 'polling',
     perform: async (z) =>

@@ -1,6 +1,6 @@
 {
   "name": "zapier-vocalstack",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "VocalStack integration for Zapier: transcribe, translate and export audio and video.",
   "main": "index.js",
   "license": "MIT",
